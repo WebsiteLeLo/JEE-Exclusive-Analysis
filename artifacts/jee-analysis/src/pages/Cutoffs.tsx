@@ -3,7 +3,7 @@ import { Building2, TrendingDown, Award, GraduationCap } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend, LineChart, Line } from "recharts";
 import { iitCseCutoffs, nitCseCutoffs } from "@/data/jeeData";
 
-const YEARS = [2019, 2020, 2021, 2022, 2023, 2024];
+const YEARS = [2019, 2020, 2021, 2022, 2023, 2024, 2025];
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
@@ -22,7 +22,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 };
 
 export default function Cutoffs() {
-  const [selectedYear, setSelectedYear] = useState(2024);
+  const [selectedYear, setSelectedYear] = useState(2025);
 
   const iitData = iitCseCutoffs[selectedYear] ?? [];
   const nitData = nitCseCutoffs[selectedYear] ?? [];
@@ -65,7 +65,7 @@ export default function Cutoffs() {
           </div>
           <div>
             <h1 className="text-2xl font-bold" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Cutoffs & Rankings</h1>
-            <p className="text-emerald-200 text-sm">2019–2024 — IITs, NITs & IIIT CSE Closing Ranks</p>
+            <p className="text-emerald-200 text-sm">2019–2025 — IITs, NITs & IIIT CSE Closing Ranks</p>
           </div>
         </div>
         <p className="text-emerald-100 text-sm mt-3 max-w-2xl">
@@ -197,7 +197,7 @@ export default function Cutoffs() {
       <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
         <div className="flex items-center gap-2 mb-4">
           <Building2 className="w-5 h-5 text-primary" />
-          <h3 className="text-base font-semibold text-foreground" style={{ fontFamily: "Space Grotesk, sans-serif" }}>IIT CSE Closing Rank Trend (2019–2024)</h3>
+          <h3 className="text-base font-semibold text-foreground" style={{ fontFamily: "Space Grotesk, sans-serif" }}>IIT CSE Closing Rank Trend (2019–2025)</h3>
         </div>
         <p className="text-xs text-muted-foreground mb-4">Lower closing rank = harder to get in. Rising ranks indicate more IIT seats or higher difficulty.</p>
         <ResponsiveContainer width="100%" height={240}>
@@ -216,7 +216,7 @@ export default function Cutoffs() {
       </div>
 
       <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>NIT / IIIT CSE Closing Rank Trend (2019–2024)</h3>
+        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>NIT / IIIT CSE Closing Rank Trend (2019–2025)</h3>
         <ResponsiveContainer width="100%" height={220}>
           <LineChart data={nitTrend} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />

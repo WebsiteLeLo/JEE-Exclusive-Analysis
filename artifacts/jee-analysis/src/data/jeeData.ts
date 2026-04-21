@@ -95,6 +95,15 @@ export const mainsYearlyStats = [
     maxMarks: 300,
     questionsTotal: 90,
   },
+  {
+    year: 2025,
+    registered: 1539848,
+    appeared: 1475103,
+    sessions: 2,
+    mode: "CBT Only",
+    maxMarks: 300,
+    questionsTotal: 90,
+  },
 ];
 
 // ── JEE MAINS: Cutoffs (percentile for General category, NTA official) ──
@@ -152,6 +161,15 @@ export const mainsCutoffs = [
     sc: 60.0923182,
     st: 46.697584,
     pwd: 0.00187,
+  },
+  {
+    year: 2025,
+    general: 93.1023262,
+    ews: 80.3830119,
+    obcNcl: 79.4313582,
+    sc: 61.1526933,
+    st: 47.9026465,
+    pwd: 0.0079,
   },
 ];
 
@@ -246,6 +264,15 @@ export const advancedYearlyStats = [
     qualified: 47521,
     totalMarks: 360,
     iitSeats: 17385,
+  },
+  {
+    year: 2025,
+    conductedBy: "IIT Kanpur",
+    registered: 187223,
+    appeared: 180422,
+    qualified: 54378,
+    totalMarks: 360,
+    iitSeats: 18160,
   },
 ];
 
@@ -361,6 +388,17 @@ export const advancedCutoffs = [
     pwd: 63,
     genPct: 35.3,
   },
+  {
+    year: 2025,
+    totalMarks: 360,
+    genAggregate: 74,
+    genSubject: 7,
+    obc: 66,
+    sc: 37,
+    st: 37,
+    pwd: 37,
+    genPct: 20.56,
+  },
 ];
 
 // ── JEE ADVANCED: Paper Pattern History ─────────────────────
@@ -462,6 +500,14 @@ export const advancedPaperPattern = [
     negMarking: true,
     note: "Conducted by IIT Madras. Highest General cutoff (127/360) since 2017. Mathematics Paper 1 was exceptionally hard.",
   },
+  {
+    year: 2025,
+    p1Marks: 180,
+    p2Marks: 180,
+    types: ["MCQ Single", "MCQ Multiple", "Integer Type", "Match List"],
+    negMarking: true,
+    note: "Conducted by IIT Kanpur. Cutoff dropped sharply to 74/360 (20.56%) — steepest fall since COVID-2020. Top scorer Rajit Gupta scored 332/360. Record 54,378 candidates qualified, the highest ever.",
+  },
 ];
 
 // ── JEE MAINS: Topic Weightage by Year (no of questions, out of 30 per subject) ──
@@ -533,6 +579,17 @@ export const mainsTopicWeightage: Record<
       { topic: "Optics", count: 3 },
       { topic: "Magnetism", count: 3 },
       { topic: "Thermodynamics", count: 3 },
+      { topic: "Waves", count: 1 },
+      { topic: "SHM", count: 1 },
+    ],
+    2025: [
+      { topic: "Modern Physics", count: 5 },
+      { topic: "Mechanics", count: 6 },
+      { topic: "Electrostatics & EMF", count: 4 },
+      { topic: "Current Electricity", count: 4 },
+      { topic: "Optics", count: 4 },
+      { topic: "Magnetism", count: 3 },
+      { topic: "Thermodynamics", count: 2 },
       { topic: "Waves", count: 1 },
       { topic: "SHM", count: 1 },
     ],
@@ -608,6 +665,18 @@ export const mainsTopicWeightage: Record<
       { topic: "Inorganic: P-block", count: 4 },
       { topic: "Inorganic: Coordination", count: 3 },
       { topic: "Inorganic: D-block", count: 2 },
+      { topic: "Physical: Solutions", count: 1 },
+    ],
+    2025: [
+      { topic: "Organic: Reactions", count: 5 },
+      { topic: "Organic: Compounds", count: 4 },
+      { topic: "Physical: Electrochemistry", count: 3 },
+      { topic: "Physical: Equilibrium", count: 3 },
+      { topic: "Physical: Thermodynamics", count: 3 },
+      { topic: "Physical: Kinetics", count: 2 },
+      { topic: "Inorganic: P-block", count: 4 },
+      { topic: "Inorganic: Coordination", count: 4 },
+      { topic: "Inorganic: D-block", count: 1 },
       { topic: "Physical: Solutions", count: 1 },
     ],
   },
@@ -696,6 +765,20 @@ export const mainsTopicWeightage: Record<
       { topic: "3D Geometry & Vectors", count: 2 },
       { topic: "Trigonometry", count: 0 },
     ],
+    2025: [
+      { topic: "Calculus: Limits & Derivatives", count: 4 },
+      { topic: "Calculus: Integration", count: 5 },
+      { topic: "Calculus: Differential Equations", count: 2 },
+      { topic: "Algebra: Complex Numbers", count: 2 },
+      { topic: "Algebra: Matrices & Det.", count: 3 },
+      { topic: "Algebra: P&C & Probability", count: 4 },
+      { topic: "Algebra: Sequences & Series", count: 2 },
+      { topic: "Coordinate: Circles", count: 2 },
+      { topic: "Coordinate: Conic Sections", count: 3 },
+      { topic: "Coordinate: Straight Lines", count: 1 },
+      { topic: "3D Geometry & Vectors", count: 2 },
+      { topic: "Trigonometry", count: 0 },
+    ],
   },
 };
 
@@ -756,6 +839,15 @@ export const advancedTopicWeightage: Record<
       { topic: "Modern Physics", pct: 15 },
       { topic: "Optics", pct: 13 },
       { topic: "Thermodynamics", pct: 13 },
+      { topic: "Waves & SHM", pct: 10 },
+      { topic: "Current Electricity", pct: 8 },
+    ],
+    2025: [
+      { topic: "Mechanics", pct: 21 },
+      { topic: "Electrostatics & EMI", pct: 20 },
+      { topic: "Modern Physics", pct: 16 },
+      { topic: "Optics", pct: 13 },
+      { topic: "Thermodynamics", pct: 12 },
       { topic: "Waves & SHM", pct: 10 },
       { topic: "Current Electricity", pct: 8 },
     ],
@@ -825,6 +917,17 @@ export const advancedTopicWeightage: Record<
       { topic: "Physical: Kinetics", pct: 7 },
       { topic: "Inorganic: P-block", pct: 13 },
       { topic: "Inorganic: Coordination Chemistry", pct: 10 },
+      { topic: "Inorganic: D & F block", pct: 4 },
+    ],
+    2025: [
+      { topic: "Organic: Named Reactions", pct: 21 },
+      { topic: "Organic: Mechanisms & Synthesis", pct: 17 },
+      { topic: "Physical: Electrochemistry", pct: 10 },
+      { topic: "Physical: Chemical Equilibrium", pct: 10 },
+      { topic: "Physical: Thermodynamics", pct: 9 },
+      { topic: "Physical: Kinetics", pct: 7 },
+      { topic: "Inorganic: P-block", pct: 13 },
+      { topic: "Inorganic: Coordination Chemistry", pct: 9 },
       { topic: "Inorganic: D & F block", pct: 4 },
     ],
   },
@@ -899,6 +1002,18 @@ export const advancedTopicWeightage: Record<
       { topic: "Coordinate: Conics", pct: 14 },
       { topic: "Coordinate: Circles & Lines", pct: 7 },
       { topic: "3D Geometry & Vectors", pct: 10 },
+      { topic: "Trigonometry", pct: 3 },
+    ],
+    2025: [
+      { topic: "Calculus: Differential", pct: 18 },
+      { topic: "Calculus: Integral", pct: 17 },
+      { topic: "Algebra: Complex Numbers", pct: 7 },
+      { topic: "Algebra: Matrices", pct: 8 },
+      { topic: "Algebra: P&C & Probability", pct: 11 },
+      { topic: "Algebra: Sequence & Series", pct: 5 },
+      { topic: "Coordinate: Conics", pct: 14 },
+      { topic: "Coordinate: Circles & Lines", pct: 8 },
+      { topic: "3D Geometry & Vectors", pct: 9 },
       { topic: "Trigonometry", pct: 3 },
     ],
   },
@@ -996,6 +1111,15 @@ export const difficultyByYear = [
     advChemistry: 50,
     advMaths: 40,
   },
+  {
+    year: 2025,
+    mainsPhysics: 63,
+    mainsChemistry: 58,
+    mainsMaths: 70,
+    advPhysics: 58,
+    advChemistry: 62,
+    advMaths: 65,
+  },
 ];
 
 // ── Marks vs Percentile mapping (JEE Mains, approx from NTA data) ──
@@ -1088,6 +1212,20 @@ export const marksVsPercentile: Record<
     { marks: 270, percentile: 99.95 },
     { marks: 300, percentile: 100 },
   ],
+  2025: [
+    { marks: 50, percentile: 60.0 },
+    { marks: 70, percentile: 75.0 },
+    { marks: 90, percentile: 83.5 },
+    { marks: 110, percentile: 89.5 },
+    { marks: 130, percentile: 92.0 },
+    { marks: 150, percentile: 95.5 },
+    { marks: 170, percentile: 97.5 },
+    { marks: 190, percentile: 98.75 },
+    { marks: 210, percentile: 99.3 },
+    { marks: 240, percentile: 99.87 },
+    { marks: 270, percentile: 99.97 },
+    { marks: 300, percentile: 100 },
+  ],
 };
 
 // ── Top IIT CSE Cutoffs by Year ──────────────────────────────
@@ -1143,6 +1281,14 @@ export const iitCseCutoffs: Record<
     { institute: "IIT Kharagpur", opening: 28, closing: 322 },
     { institute: "IIT Roorkee", opening: 65, closing: 450 },
   ],
+  2025: [
+    { institute: "IIT Bombay", opening: 1, closing: 66 },
+    { institute: "IIT Delhi", opening: 24, closing: 125 },
+    { institute: "IIT Madras", opening: 42, closing: 171 },
+    { institute: "IIT Kanpur", opening: 8, closing: 271 },
+    { institute: "IIT Kharagpur", opening: 30, closing: 466 },
+    { institute: "IIT Roorkee", opening: 72, closing: 535 },
+  ],
 };
 
 // ── Top NIT CSE Cutoffs by Year (JEE Mains Rank, All India) ──
@@ -1192,6 +1338,13 @@ export const nitCseCutoffs: Record<
     { institute: "IIIT Hyderabad", opening: 90, closing: 420 },
     { institute: "NIT Calicut", opening: 850, closing: 4100 },
   ],
+  2025: [
+    { institute: "NIT Trichy", opening: 320, closing: 1480 },
+    { institute: "NIT Warangal", opening: 530, closing: 2200 },
+    { institute: "NIT Surathkal", opening: 700, closing: 2800 },
+    { institute: "IIIT Hyderabad", opening: 92, closing: 390 },
+    { institute: "NIT Calicut", opening: 880, closing: 5800 },
+  ],
 };
 
 // ── Gender Participation Trend ───────────────────────────────
@@ -1206,6 +1359,7 @@ export const genderTrend = [
   { year: 2022, male: 65, female: 35 },
   { year: 2023, male: 63, female: 37 },
   { year: 2024, male: 61, female: 39 },
+  { year: 2025, male: 60, female: 40 },
 ];
 
 // ── State-wise Toppers (99+ %ile scorers) ────────────────────
@@ -1281,5 +1435,10 @@ export const keyPatternChanges = [
     year: 2024,
     change:
       "Record 13.8 lakh registrations. JEE Advanced cutoff jumped to 127/360 for General category — highest since 2017. IIT Madras conducted Advanced.",
+  },
+  {
+    year: 2025,
+    change:
+      "Record 15.4 lakh unique registrations for Mains — highest ever. JEE Advanced cutoff fell sharply to 74/360 (20.56%) from 127/360 in 2024, the steepest single-year drop since COVID-2020. IIT Kanpur conducted Advanced. 54,378 qualified — highest qualification count in JEE Advanced history.",
   },
 ];

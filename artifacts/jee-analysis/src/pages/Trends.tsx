@@ -58,10 +58,10 @@ const advCutoffTrend = advancedCutoffs.map(c => ({
 }));
 
 const statChangeCards = [
-  { label: "Mains Registrations", from: "13.0L", to: "13.8L", change: "+6%", desc: "2015 → 2024" },
-  { label: "IIT Seats", from: "10,006", to: "17,385", change: "+74%", desc: "2015 → 2024" },
-  { label: "Adv. Qualified", from: "26,456", to: "47,521", change: "+80%", desc: "2015 → 2024" },
-  { label: "Female Participation", from: "26%", to: "39%", change: "+13pp", desc: "2015 → 2024" },
+  { label: "Mains Registrations", from: "13.0L", to: "15.4L", change: "+18%", desc: "2015 → 2025" },
+  { label: "IIT Seats", from: "10,006", to: "18,160", change: "+81%", desc: "2015 → 2025" },
+  { label: "Adv. Qualified", from: "26,456", to: "54,378", change: "+106%", desc: "2015 → 2025" },
+  { label: "Female Participation", from: "26%", to: "40%", change: "+14pp", desc: "2015 → 2025" },
 ];
 
 export default function Trends() {
@@ -74,7 +74,7 @@ export default function Trends() {
           </div>
           <div>
             <h1 className="text-2xl font-bold" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Long-term Trends</h1>
-            <p className="text-amber-100 text-sm">2015–2024 — Registration, Participation, Gender & Geography</p>
+            <p className="text-amber-100 text-sm">2015–2025 — Registration, Participation, Gender & Geography</p>
           </div>
         </div>
         <p className="text-amber-100 text-sm mt-3 max-w-2xl">
@@ -86,7 +86,7 @@ export default function Trends() {
       {/* Decade comparison cards */}
       <div>
         <h2 className="text-base font-semibold text-foreground mb-3" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
-          One Decade of Change (2015 → 2024)
+          One Decade of Change (2015 → 2025)
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {statChangeCards.map(c => (
@@ -107,7 +107,7 @@ export default function Trends() {
         <div className="flex items-center gap-2 mb-4">
           <Calendar className="w-5 h-5 text-primary" />
           <h3 className="text-base font-semibold text-foreground" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
-            JEE Mains & Advanced — Registration Trend (2015–2024)
+            JEE Mains & Advanced — Registration Trend (2015–2025)
           </h3>
         </div>
         <ResponsiveContainer width="100%" height={240}>
@@ -128,7 +128,7 @@ export default function Trends() {
       {/* IIT seats vs qualified */}
       <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
         <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
-          JEE Advanced Qualified vs IIT Total Seats (2015–2024)
+          JEE Advanced Qualified vs IIT Total Seats (2015–2025)
         </h3>
         <ResponsiveContainer width="100%" height={230}>
           <BarChart data={qualifiedData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
@@ -147,7 +147,7 @@ export default function Trends() {
       {/* Advanced cutoff % trend */}
       <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
         <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
-          JEE Advanced Cutoff as % of Total (General CRL, 2015–2024)
+          JEE Advanced Cutoff as % of Total (General CRL, 2015–2025)
         </h3>
         <p className="text-xs text-muted-foreground mb-3">Total marks varied each year. Percentage normalizes for fair comparison. 2024 was the hardest relative cutoff since 2017.</p>
         <ResponsiveContainer width="100%" height={220}>
@@ -183,7 +183,7 @@ export default function Trends() {
         <div className="flex items-center gap-2 mb-4">
           <Users className="w-5 h-5 text-pink-500" />
           <h3 className="text-base font-semibold text-foreground" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
-            Gender Participation Trend (2015–2024)
+            Gender Participation Trend (2015–2025)
           </h3>
         </div>
         <p className="text-xs text-muted-foreground mb-3">Female participation has grown from 26% to 39% — a significant positive shift in a decade.</p>
@@ -203,7 +203,7 @@ export default function Trends() {
       {/* Difficulty trend */}
       <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
         <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
-          JEE Mains vs Advanced Difficulty — Mathematics (2015–2024)
+          JEE Mains vs Advanced Difficulty — Mathematics (2015–2025)
         </h3>
         <p className="text-xs text-muted-foreground mb-3">Mains Maths consistently rated harder. Advanced Maths difficulty dipped 2019–2023 before rising again in 2024.</p>
         <ResponsiveContainer width="100%" height={220}>
@@ -253,7 +253,7 @@ export default function Trends() {
 
       {/* Complete Year-on-year table */}
       <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Complete Year-on-Year Snapshot (2015–2024)</h3>
+        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Complete Year-on-Year Snapshot (2015–2025)</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-sm" data-testid="table-yoy">
             <thead>

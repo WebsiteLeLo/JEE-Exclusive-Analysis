@@ -4,8 +4,8 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGri
 import StatCard from "@/components/StatCard";
 import { advancedYearlyStats, advancedCutoffs, advancedTopicWeightage, advancedPaperPattern, difficultyByYear } from "@/data/jeeData";
 
-const YEARS = [2019, 2020, 2021, 2022, 2023, 2024];
-const ADV_YEARS = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024];
+const YEARS = [2019, 2020, 2021, 2022, 2023, 2024, 2025];
+const ADV_YEARS = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
 const SUBJECTS = ["Physics", "Chemistry", "Mathematics"] as const;
 const SUBJECT_COLORS = { Physics: "#3b82f6", Chemistry: "#22c55e", Mathematics: "#f59e0b" };
 
@@ -24,7 +24,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 };
 
 export default function AdvancedAnalysis() {
-  const [selectedYear, setSelectedYear] = useState(2024);
+  const [selectedYear, setSelectedYear] = useState(2025);
   const [selectedSubject, setSelectedSubject] = useState<typeof SUBJECTS[number]>("Physics");
 
   const yearStat = advancedYearlyStats.find(s => s.year === selectedYear)!;
@@ -62,7 +62,7 @@ export default function AdvancedAnalysis() {
           </div>
           <div>
             <h1 className="text-2xl font-bold" style={{ fontFamily: "Space Grotesk, sans-serif" }}>JEE Advanced Analysis</h1>
-            <p className="text-purple-200 text-sm">2015–2024 — Complete Year-wise Breakdown</p>
+            <p className="text-purple-200 text-sm">2015–2025 — Complete Year-wise Breakdown</p>
           </div>
         </div>
         <p className="text-purple-100 text-sm mt-3 max-w-2xl">
@@ -172,7 +172,7 @@ export default function AdvancedAnalysis() {
 
       {/* Cutoff trend all years */}
       <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Qualifying Cutoff Trend — General Category (2015–2024)</h3>
+        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Qualifying Cutoff Trend — General Category (2015–2025)</h3>
         <p className="text-xs text-muted-foreground mb-3">Minimum aggregate marks for General CRL. Note: Total marks differ across years.</p>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div>
@@ -239,7 +239,7 @@ export default function AdvancedAnalysis() {
                 <Bar dataKey="pct" name="% of marks" fill={SUBJECT_COLORS[selectedSubject]} radius={[0, 4, 4, 0]} label={{ position: "right", fontSize: 11, formatter: (v: number) => `${v}%` }} />
               </BarChart>
             </ResponsiveContainer>
-          ) : <p className="text-sm text-muted-foreground">Topic weightage data available for 2019–2024 only.</p>}
+          ) : <p className="text-sm text-muted-foreground">Topic weightage data available for 2019–2025 only.</p>}
         </div>
       )}
 
@@ -265,7 +265,7 @@ export default function AdvancedAnalysis() {
 
       {/* Advanced difficulty trend */}
       <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Difficulty Score Trend — JEE Advanced (2015–2024)</h3>
+        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Difficulty Score Trend — JEE Advanced (2015–2025)</h3>
         <p className="text-xs text-muted-foreground mb-3">Higher = harder. Based on coaching institute analysis and AIR 1–100 student interviews.</p>
         <ResponsiveContainer width="100%" height={230}>
           <LineChart data={diffAdv} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>

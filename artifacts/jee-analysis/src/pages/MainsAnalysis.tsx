@@ -4,7 +4,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGri
 import StatCard from "@/components/StatCard";
 import { mainsCutoffs, mainsTopicWeightage, mainsYearlyStats, difficultyByYear, marksVsPercentile } from "@/data/jeeData";
 
-const YEARS = [2019, 2020, 2021, 2022, 2023, 2024];
+const YEARS = [2019, 2020, 2021, 2022, 2023, 2024, 2025];
 const SUBJECTS = ["Physics", "Chemistry", "Mathematics"] as const;
 const SUBJECT_COLORS = { Physics: "#3b82f6", Chemistry: "#22c55e", Mathematics: "#f59e0b" };
 
@@ -23,7 +23,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 };
 
 export default function MainsAnalysis() {
-  const [selectedYear, setSelectedYear] = useState(2024);
+  const [selectedYear, setSelectedYear] = useState(2025);
   const [selectedSubject, setSelectedSubject] = useState<typeof SUBJECTS[number]>("Physics");
 
   const yearStat = mainsYearlyStats.find(s => s.year === selectedYear)!;
@@ -53,6 +53,7 @@ export default function MainsAnalysis() {
     2022: "2 sessions. Paper 2 restructured for B.Planning.",
     2023: "Questions reverted to 90 total. Numerical section fully compulsory.",
     2024: "Record 13.8L registrations. Maths was toughest across both sessions.",
+    2025: "Record 15.4L unique registrations — highest ever. General cutoff dipped slightly to 93.10 percentile. 2,50,236 qualified for Advanced.",
   };
 
   return (
@@ -64,7 +65,7 @@ export default function MainsAnalysis() {
           </div>
           <div>
             <h1 className="text-2xl font-bold" style={{ fontFamily: "Space Grotesk, sans-serif" }}>JEE Mains Analysis</h1>
-            <p className="text-blue-200 text-sm">2019–2024 — Year-by-Year Breakdown</p>
+            <p className="text-blue-200 text-sm">2019–2025 — Year-by-Year Breakdown</p>
           </div>
         </div>
         <p className="text-blue-100 text-sm mt-3 max-w-2xl">
@@ -221,9 +222,9 @@ export default function MainsAnalysis() {
         ) : <p className="text-sm text-muted-foreground">Data not available for this year.</p>}
       </div>
 
-      {/* Cutoff trend 2019–2024 */}
+      {/* Cutoff trend 2019–2025 */}
       <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Cutoff Percentile Trend — All Categories (2019–2024)</h3>
+        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Cutoff Percentile Trend — All Categories (2019–2025)</h3>
         <ResponsiveContainer width="100%" height={240}>
           <LineChart data={cutoffTrend} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
@@ -242,7 +243,7 @@ export default function MainsAnalysis() {
 
       {/* Difficulty trend Mains */}
       <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Difficulty Score Trend — JEE Mains (2015–2024)</h3>
+        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Difficulty Score Trend — JEE Mains (2015–2025)</h3>
         <p className="text-xs text-muted-foreground mb-3">Higher = harder. Scores based on student surveys by major coaching institutes.</p>
         <ResponsiveContainer width="100%" height={230}>
           <LineChart data={difficultyTrendForYear} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>

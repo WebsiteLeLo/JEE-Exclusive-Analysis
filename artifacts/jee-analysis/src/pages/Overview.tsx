@@ -49,30 +49,30 @@ export default function Overview() {
         <div className="max-w-3xl">
           <div className="inline-flex items-center gap-2 bg-white/15 rounded-full px-3 py-1 text-sm font-medium mb-4">
             <Trophy className="w-4 h-4" />
-            <span>10-Year Historical Analysis: 2015–2024</span>
+            <span>10-Year Historical Analysis: 2015–2025</span>
           </div>
           <h1 className="text-3xl md:text-4xl font-bold mb-3" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
             JEE Mains & Advanced<br />Complete Historical Analysis
           </h1>
           <p className="text-blue-100 text-base leading-relaxed mb-6">
             A decade of JEE data — real statistics from NTA official results, IIT Advanced portals and JoSAA counselling
-            reports spanning 2015 to 2024. Registration trends, cutoffs, difficulty analysis, and cutoff evolution.
+            reports spanning 2015 to 2025. Registration trends, cutoffs, difficulty analysis, and cutoff evolution.
           </p>
           <div className="flex flex-wrap gap-4">
             <div className="bg-white/10 rounded-xl px-4 py-3">
-              <p className="text-2xl font-bold" style={{ fontFamily: "Space Grotesk, sans-serif" }}>13.8L+</p>
-              <p className="text-blue-200 text-xs">2024 Registrations (record)</p>
+              <p className="text-2xl font-bold" style={{ fontFamily: "Space Grotesk, sans-serif" }}>15.4L+</p>
+              <p className="text-blue-200 text-xs">2025 Registrations (record)</p>
             </div>
             <div className="bg-white/10 rounded-xl px-4 py-3">
-              <p className="text-2xl font-bold" style={{ fontFamily: "Space Grotesk, sans-serif" }}>2.5L</p>
-              <p className="text-blue-200 text-xs">2024 Advanced Qualifiers</p>
+              <p className="text-2xl font-bold" style={{ fontFamily: "Space Grotesk, sans-serif" }}>54,378</p>
+              <p className="text-blue-200 text-xs">2025 Advanced Qualifiers</p>
             </div>
             <div className="bg-white/10 rounded-xl px-4 py-3">
-              <p className="text-2xl font-bold" style={{ fontFamily: "Space Grotesk, sans-serif" }}>17,385</p>
-              <p className="text-blue-200 text-xs">IIT Seats (2023–24)</p>
+              <p className="text-2xl font-bold" style={{ fontFamily: "Space Grotesk, sans-serif" }}>18,160</p>
+              <p className="text-blue-200 text-xs">IIT Seats (2025)</p>
             </div>
             <div className="bg-white/10 rounded-xl px-4 py-3">
-              <p className="text-2xl font-bold" style={{ fontFamily: "Space Grotesk, sans-serif" }}>10</p>
+              <p className="text-2xl font-bold" style={{ fontFamily: "Space Grotesk, sans-serif" }}>11</p>
               <p className="text-blue-200 text-xs">Years of Data</p>
             </div>
           </div>
@@ -81,7 +81,7 @@ export default function Overview() {
 
       {/* Latest year at-a-glance */}
       <div>
-        <h2 className="text-xl font-bold text-foreground mb-1" style={{ fontFamily: "Space Grotesk, sans-serif" }}>JEE 2024 — Latest Year Snapshot</h2>
+        <h2 className="text-xl font-bold text-foreground mb-1" style={{ fontFamily: "Space Grotesk, sans-serif" }}>JEE 2025 — Latest Year Snapshot</h2>
         <p className="text-sm text-muted-foreground mb-4">Official NTA/IIT Madras data</p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <StatCard label="Mains Registered" value={fmt(latest.registered)} subtext="Record high" icon={<Users className="w-4 h-4" />} color="blue" />
@@ -127,7 +127,7 @@ export default function Overview() {
         <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-2 mb-4">
             <TrendingUp className="w-5 h-5 text-primary" />
-            <h3 className="text-base font-semibold text-foreground" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Registrations Trend (2015–2024)</h3>
+            <h3 className="text-base font-semibold text-foreground" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Registrations Trend (2015–2025)</h3>
           </div>
           <ResponsiveContainer width="100%" height={230}>
             <BarChart data={combinedTrend} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
@@ -145,7 +145,7 @@ export default function Overview() {
         <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-2 mb-4">
             <Award className="w-5 h-5 text-amber-500" />
-            <h3 className="text-base font-semibold text-foreground" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Advanced Qualified vs IIT Seats (2015–2024)</h3>
+            <h3 className="text-base font-semibold text-foreground" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Advanced Qualified vs IIT Seats (2015–2025)</h3>
           </div>
           <ResponsiveContainer width="100%" height={230}>
             <AreaChart data={advQualifiedTrend} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
@@ -194,7 +194,7 @@ export default function Overview() {
 
       {/* Difficulty trend */}
       <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Subject Difficulty Trend — Mains (2015–2024)</h3>
+        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Subject Difficulty Trend — Mains (2015–2025)</h3>
         <p className="text-xs text-muted-foreground mb-4">Difficulty score: % of students who rated the subject as hard (coaching institute exit polls + NTA analysis)</p>
         <ResponsiveContainer width="100%" height={260}>
           <LineChart data={difficultyByYear.map(d => ({ ...d, year: String(d.year) }))} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
