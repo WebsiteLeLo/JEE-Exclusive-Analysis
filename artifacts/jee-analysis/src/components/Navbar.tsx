@@ -29,7 +29,7 @@ export default function Navbar({ darkMode, toggleDarkMode }: NavbarProps) {
             </div>
             <div>
               <p className="font-bold text-sm leading-none text-foreground" style={{ fontFamily: "Space Grotesk, sans-serif" }}>JEE Analysis</p>
-              <p className="text-xs text-muted-foreground leading-none mt-0.5">2024 Report</p>
+              <p className="text-xs text-muted-foreground leading-none mt-0.5">Detailed Report</p>
             </div>
           </Link>
 
