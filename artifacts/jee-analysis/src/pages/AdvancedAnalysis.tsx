@@ -1,33 +1,21 @@
-import { Zap, Target, BookOpen, Award, FileText, Clock, AlertTriangle } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis } from "recharts";
-import SubjectWeightageChart from "@/components/SubjectWeightageChart";
+import { useState } from "react";
+import { Target, BookOpen, Award, FileText, Clock, AlertTriangle } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend, LineChart, Line, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis } from "recharts";
 import StatCard from "@/components/StatCard";
-import { subjectWeightageAdvanced, advancedCutoffs2024, questionTypeDistributionAdv } from "@/data/jeeData";
+import { advancedYearlyStats, advancedCutoffs, advancedTopicWeightage, advancedPaperPattern, difficultyByYear } from "@/data/jeeData";
 
-const paperDifficulty = [
-  { section: "Physics P1", difficulty: 58, overall: 52 },
-  { section: "Chemistry P1", difficulty: 55, overall: 52 },
-  { section: "Maths P1", difficulty: 72, overall: 52 },
-  { section: "Physics P2", difficulty: 50, overall: 48 },
-  { section: "Chemistry P2", difficulty: 48, overall: 48 },
-  { section: "Maths P2", difficulty: 62, overall: 48 },
-];
-
-const radarData = [
-  { subject: "Physics", mains: 65, advanced: 53 },
-  { subject: "Chemistry", mains: 60, advanced: 51 },
-  { subject: "Mathematics", mains: 72, advanced: 67 },
-];
+const YEARS = [2019, 2020, 2021, 2022, 2023, 2024];
+const ADV_YEARS = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024];
+const SUBJECTS = ["Physics", "Chemistry", "Mathematics"] as const;
+const SUBJECT_COLORS = { Physics: "#3b82f6", Chemistry: "#22c55e", Mathematics: "#f59e0b" };
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-card border border-border rounded-lg shadow-lg p-3">
-        <p className="font-semibold text-sm text-foreground">{label}</p>
+      <div className="bg-card border border-border rounded-lg shadow-lg p-3 text-xs">
+        <p className="font-semibold text-foreground mb-1">{label}</p>
         {payload.map((p: any) => (
-          <p key={p.name} style={{ color: p.color }} className="text-sm">
-            {p.name}: {p.value}%
-          </p>
+          <p key={p.name} style={{ color: p.color ?? "inherit" }}>{p.name}: {p.value}{typeof p.value === "number" && p.value <= 100 ? "%" : ""}</p>
         ))}
       </div>
     );
@@ -35,13 +23,36 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   return null;
 };
 
-const advancedTips = [
-  { subject: "Physics", tip: "Focus on Mechanics, Electrostatics and Optics. JEE Advanced tests deep conceptual understanding — not formula plugging. Practice paper 1 type multi-correct questions.", color: "blue" },
-  { subject: "Chemistry", tip: "Organic Chemistry reaction mechanisms are crucial. Named reactions, multi-step synthesis and stereochemistry were heavily tested in 2024. Inorganic coordination chemistry also important.", color: "green" },
-  { subject: "Mathematics", tip: "Calculus (both Differential and Integral) had maximum questions. Algebra, especially complex numbers and P&C, were scoring. Avoid lengthy calculation traps in Coordinate Geometry.", color: "amber" },
-];
-
 export default function AdvancedAnalysis() {
+  const [selectedYear, setSelectedYear] = useState(2024);
+  const [selectedSubject, setSelectedSubject] = useState<typeof SUBJECTS[number]>("Physics");
+
+  const yearStat = advancedYearlyStats.find(s => s.year === selectedYear)!;
+  const cutoffRow = advancedCutoffs.find(c => c.year === selectedYear)!;
+  const topicData = advancedTopicWeightage[selectedSubject]?.[selectedYear] ?? [];
+  const patternRow = advancedPaperPattern.find(p => p.year === selectedYear);
+
+  const cutoffTrend = advancedCutoffs.map(c => ({
+    year: String(c.year),
+    "Gen (marks)": c.genAggregate,
+    "OBC (marks)": c.obc,
+    "SC/ST (marks)": c.sc,
+    "% of Total": c.genPct,
+  }));
+
+  const diffAdv = difficultyByYear.map(d => ({
+    year: String(d.year),
+    Physics: d.advPhysics,
+    Chemistry: d.advChemistry,
+    Maths: d.advMaths,
+  }));
+
+  const radarData = [
+    { subject: "Physics", Mains: difficultyByYear.find(d => d.year === selectedYear)?.mainsPhysics ?? 0, Advanced: difficultyByYear.find(d => d.year === selectedYear)?.advPhysics ?? 0 },
+    { subject: "Chemistry", Mains: difficultyByYear.find(d => d.year === selectedYear)?.mainsChemistry ?? 0, Advanced: difficultyByYear.find(d => d.year === selectedYear)?.advChemistry ?? 0 },
+    { subject: "Maths", Mains: difficultyByYear.find(d => d.year === selectedYear)?.mainsMaths ?? 0, Advanced: difficultyByYear.find(d => d.year === selectedYear)?.advMaths ?? 0 },
+  ];
+
   return (
     <div className="space-y-8">
       <div className="bg-gradient-to-r from-purple-700 to-purple-900 rounded-2xl p-6 text-white">
@@ -50,126 +61,259 @@ export default function AdvancedAnalysis() {
             <Target className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold" style={{ fontFamily: "Space Grotesk, sans-serif" }}>JEE Advanced 2024</h1>
-            <p className="text-purple-200 text-sm">IIT Madras — Detailed Paper Analysis</p>
+            <h1 className="text-2xl font-bold" style={{ fontFamily: "Space Grotesk, sans-serif" }}>JEE Advanced Analysis</h1>
+            <p className="text-purple-200 text-sm">2015–2024 — Complete Year-wise Breakdown</p>
           </div>
         </div>
         <p className="text-purple-100 text-sm mt-3 max-w-2xl">
-          JEE Advanced 2024 was conducted by IIT Madras on May 26, 2024. It featured two papers of 180 marks each.
-          The exam tested deep conceptual understanding and multi-application thinking rather than speed.
+          Official data from IIT Advanced result portals. Includes qualifying cutoffs, paper pattern changes,
+          conducting IIT details, topic-wise weightage, and difficulty comparisons across all years.
         </p>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard label="Paper 1 Marks" value="180" subtext="3 hours duration" icon={<FileText className="w-4 h-4" />} color="purple" />
-        <StatCard label="Paper 2 Marks" value="180" subtext="3 hours duration" icon={<FileText className="w-4 h-4" />} color="blue" />
-        <StatCard label="Total Marks" value="360" subtext="Combined P1 + P2" icon={<Award className="w-4 h-4" />} color="amber" />
-        <StatCard label="Conducted By" value="IIT Madras" subtext="Rotating IIT organizer" icon={<BookOpen className="w-4 h-4" />} color="green" />
-      </div>
-
-      <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <h3 className="text-base font-semibold text-foreground mb-1" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Question Types — JEE Advanced 2024</h3>
-        <p className="text-sm text-muted-foreground mb-4">Unlike Mains, Advanced has multiple question formats with different marking schemes. Negative marking applies to some sections.</p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {["Paper 1", "Paper 2"].map((paper) => (
-            <div key={paper}>
-              <h4 className="font-semibold text-sm text-foreground mb-3 border-b border-border pb-2">{paper} — Structure</h4>
-              <div className="space-y-2">
-                {questionTypeDistributionAdv.map((q, i) => (
-                  <div key={i} className="flex items-center justify-between py-2 border-b border-border/50 last:border-0">
-                    <div>
-                      <p className="text-sm font-medium text-foreground">{q.type}</p>
-                      <p className="text-xs text-muted-foreground">{q.count} questions</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-bold text-primary">{q.marks}</p>
-                      <p className="text-xs text-muted-foreground">marks</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+      {/* Year selector */}
+      <div>
+        <p className="text-xs text-muted-foreground mb-2">Select year for detailed analysis:</p>
+        <div className="flex flex-wrap gap-2">
+          {ADV_YEARS.map(y => (
+            <button
+              key={y}
+              onClick={() => setSelectedYear(y)}
+              className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all border ${
+                selectedYear === y
+                  ? "bg-purple-600 text-white border-purple-600 shadow-md"
+                  : "bg-card text-muted-foreground border-border hover:bg-muted hover:text-foreground"
+              }`}
+              data-testid={`btn-adv-year-${y}`}
+            >
+              {y}
+            </button>
           ))}
         </div>
       </div>
 
+      {/* Year stat cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <StatCard label="Conducting IIT" value={yearStat?.conductedBy?.replace("IIT ", "") ?? "—"} subtext="Rotating organizer" icon={<BookOpen className="w-4 h-4" />} color="purple" />
+        <StatCard label="Appeared" value={yearStat ? ((yearStat.appeared / 1000).toFixed(0) + "K") : "—"} subtext="Registered candidates" icon={<FileText className="w-4 h-4" />} color="blue" />
+        <StatCard label="Qualified" value={yearStat?.qualified.toLocaleString() ?? "—"} subtext="In merit list" icon={<Award className="w-4 h-4" />} color="green" />
+        <StatCard label="Total Marks" value={yearStat?.totalMarks ?? "—"} subtext={`IIT Seats: ${yearStat?.iitSeats.toLocaleString()}`} icon={<Clock className="w-4 h-4" />} color="amber" />
+      </div>
+
+      {/* Paper pattern for selected year */}
+      {patternRow && (
+        <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
+          <h3 className="text-base font-semibold text-foreground mb-3" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+            {selectedYear} — Paper Pattern
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div className="bg-muted/40 rounded-lg p-3 text-center">
+              <p className="text-xs text-muted-foreground">Paper 1 Marks</p>
+              <p className="text-2xl font-bold text-foreground" style={{ fontFamily: "Space Grotesk, sans-serif" }}>{patternRow.p1Marks}</p>
+            </div>
+            <div className="bg-muted/40 rounded-lg p-3 text-center">
+              <p className="text-xs text-muted-foreground">Paper 2 Marks</p>
+              <p className="text-2xl font-bold text-foreground" style={{ fontFamily: "Space Grotesk, sans-serif" }}>{patternRow.p2Marks}</p>
+            </div>
+            <div className="bg-muted/40 rounded-lg p-3 text-center">
+              <p className="text-xs text-muted-foreground">Negative Marking</p>
+              <p className="text-lg font-bold text-foreground">{patternRow.negMarking ? "Yes" : "No"}</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2 mb-3">
+            {patternRow.types.map(t => (
+              <span key={t} className="px-2 py-0.5 text-xs bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 rounded-full">{t}</span>
+            ))}
+          </div>
+          <p className="text-sm text-muted-foreground">{patternRow.note}</p>
+        </div>
+      )}
+
+      {/* Cutoffs for selected year */}
+      {cutoffRow && (
+        <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
+          <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+            {selectedYear} — Qualifying Cutoffs (Official IIT data)
+          </h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm" data-testid="table-adv-cutoffs-year">
+              <thead>
+                <tr className="border-b border-border">
+                  <th className="text-left py-2 px-3 font-semibold text-muted-foreground">Category</th>
+                  <th className="text-center py-2 px-3 font-semibold text-muted-foreground">Min Aggregate</th>
+                  <th className="text-center py-2 px-3 font-semibold text-muted-foreground">% of {cutoffRow.totalMarks}</th>
+                  <th className="text-center py-2 px-3 font-semibold text-muted-foreground">Subject Min</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  { cat: "General (CRL)", agg: cutoffRow.genAggregate, sub: cutoffRow.genSubject },
+                  { cat: "OBC-NCL / EWS", agg: cutoffRow.obc, sub: Math.round(cutoffRow.obc / 3) },
+                  { cat: "SC / ST / PwD", agg: cutoffRow.sc, sub: Math.round(cutoffRow.sc / 3) },
+                ].map(r => (
+                  <tr key={r.cat} className="border-b border-border hover:bg-muted/50 transition-colors">
+                    <td className="py-2 px-3 font-medium">{r.cat}</td>
+                    <td className="py-2 px-3 text-center font-bold text-purple-600 dark:text-purple-400">{r.agg}</td>
+                    <td className="py-2 px-3 text-center text-muted-foreground">{((r.agg / cutoffRow.totalMarks) * 100).toFixed(1)}%</td>
+                    <td className="py-2 px-3 text-center text-muted-foreground">≥{r.sub} per subject</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="mt-3 p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-lg flex gap-2">
+            <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <p className="text-xs text-amber-700 dark:text-amber-300">
+              Both conditions must be met: minimum aggregate AND minimum marks in each individual subject. Failing either disqualifies the candidate.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Cutoff trend all years */}
       <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <h3 className="text-base font-semibold text-foreground mb-5" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Paper 1 vs Paper 2 — Difficulty Comparison</h3>
-        <ResponsiveContainer width="100%" height={250}>
-          <BarChart data={paperDifficulty} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
+        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Qualifying Cutoff Trend — General Category (2015–2024)</h3>
+        <p className="text-xs text-muted-foreground mb-3">Minimum aggregate marks for General CRL. Note: Total marks differ across years.</p>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div>
+            <p className="text-xs text-muted-foreground mb-2 font-medium">Absolute Marks</p>
+            <ResponsiveContainer width="100%" height={200}>
+              <BarChart data={cutoffTrend} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="year" tick={{ fontSize: 10 }} />
+                <YAxis tick={{ fontSize: 10 }} />
+                <Tooltip content={<CustomTooltip />} />
+                <Bar dataKey="Gen (marks)" fill="hsl(var(--chart-4))" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="OBC (marks)" fill="hsl(var(--chart-2))" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="SC/ST (marks)" fill="hsl(var(--chart-5))" radius={[4, 4, 0, 0]} />
+                <Legend wrapperStyle={{ fontSize: 11 }} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground mb-2 font-medium">As % of Total (General CRL)</p>
+            <ResponsiveContainer width="100%" height={200}>
+              <LineChart data={cutoffTrend} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="year" tick={{ fontSize: 10 }} />
+                <YAxis domain={[15, 40]} tick={{ fontSize: 10 }} tickFormatter={(v) => `${v}%`} />
+                <Tooltip content={<CustomTooltip />} />
+                <Line type="monotone" dataKey="% of Total" stroke="hsl(var(--chart-1))" strokeWidth={2.5} dot={{ r: 4 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* Topic Weightage */}
+      {YEARS.includes(selectedYear as any) && (
+        <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
+          <div className="flex flex-wrap items-center gap-3 mb-5">
+            <h3 className="text-base font-semibold text-foreground" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+              {selectedYear} — Topic Weightage (% of marks)
+            </h3>
+            <div className="flex gap-2 ml-auto">
+              {SUBJECTS.map(s => (
+                <button
+                  key={s}
+                  onClick={() => setSelectedSubject(s)}
+                  className={`px-3 py-1 rounded-md text-xs font-semibold transition-all border ${selectedSubject === s ? "text-white border-transparent" : "bg-card text-muted-foreground border-border hover:bg-muted"}`}
+                  style={selectedSubject === s ? { backgroundColor: SUBJECT_COLORS[s], borderColor: SUBJECT_COLORS[s] } : {}}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+          {topicData.length > 0 ? (
+            <ResponsiveContainer width="100%" height={topicData.length * 40 + 30}>
+              <BarChart data={topicData} layout="vertical" margin={{ top: 0, right: 50, left: 10, bottom: 0 }}>
+                <XAxis type="number" domain={[0, 25]} tick={{ fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
+                <YAxis type="category" dataKey="topic" tick={{ fontSize: 11 }} width={200} />
+                <Tooltip content={({ active, payload, label }) => active && payload?.length ? (
+                  <div className="bg-card border border-border rounded-lg shadow-lg p-2 text-xs">
+                    <p className="font-semibold">{label}</p>
+                    <p style={{ color: SUBJECT_COLORS[selectedSubject] }}>{payload[0].value}% of marks</p>
+                  </div>
+                ) : null} />
+                <Bar dataKey="pct" name="% of marks" fill={SUBJECT_COLORS[selectedSubject]} radius={[0, 4, 4, 0]} label={{ position: "right", fontSize: 11, formatter: (v: number) => `${v}%` }} />
+              </BarChart>
+            </ResponsiveContainer>
+          ) : <p className="text-sm text-muted-foreground">Topic weightage data available for 2019–2024 only.</p>}
+        </div>
+      )}
+
+      {/* Mains vs Advanced difficulty radar */}
+      {YEARS.includes(selectedYear as any) && (
+        <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
+          <h3 className="text-base font-semibold text-foreground mb-5" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+            {selectedYear} — Mains vs Advanced Difficulty Comparison
+          </h3>
+          <ResponsiveContainer width="100%" height={280}>
+            <RadarChart data={radarData}>
+              <PolarGrid stroke="hsl(var(--border))" />
+              <PolarAngleAxis dataKey="subject" tick={{ fontSize: 12 }} />
+              <PolarRadiusAxis domain={[30, 80]} tick={{ fontSize: 10 }} />
+              <Radar name="JEE Mains" dataKey="Mains" stroke="hsl(var(--chart-1))" fill="hsl(var(--chart-1))" fillOpacity={0.25} />
+              <Radar name="JEE Advanced" dataKey="Advanced" stroke="hsl(var(--chart-4))" fill="hsl(var(--chart-4))" fillOpacity={0.25} />
+              <Legend />
+              <Tooltip />
+            </RadarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+
+      {/* Advanced difficulty trend */}
+      <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
+        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Difficulty Score Trend — JEE Advanced (2015–2024)</h3>
+        <p className="text-xs text-muted-foreground mb-3">Higher = harder. Based on coaching institute analysis and AIR 1–100 student interviews.</p>
+        <ResponsiveContainer width="100%" height={230}>
+          <LineChart data={diffAdv} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis dataKey="section" tick={{ fontSize: 11 }} />
-            <YAxis domain={[40, 80]} tick={{ fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
+            <XAxis dataKey="year" tick={{ fontSize: 11 }} />
+            <YAxis domain={[30, 75]} tick={{ fontSize: 10 }} tickFormatter={(v) => `${v}%`} />
             <Tooltip content={<CustomTooltip />} />
-            <Bar dataKey="difficulty" name="Difficulty Score" fill="hsl(var(--chart-4))" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="overall" name="Avg Threshold" fill="hsl(var(--chart-2))" radius={[4, 4, 0, 0]} opacity={0.5} />
-          </BarChart>
-        </ResponsiveContainer>
-        <p className="text-xs text-muted-foreground mt-2">Higher score = more difficult. Paper 1 Maths was considered the toughest section across both papers.</p>
-      </div>
-
-      <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <h3 className="text-base font-semibold text-foreground mb-5" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Mains vs Advanced — Difficulty Comparison</h3>
-        <ResponsiveContainer width="100%" height={280}>
-          <RadarChart data={radarData}>
-            <PolarGrid stroke="hsl(var(--border))" />
-            <PolarAngleAxis dataKey="subject" tick={{ fontSize: 12 }} />
-            <PolarRadiusAxis domain={[40, 80]} tick={{ fontSize: 10 }} />
-            <Radar name="JEE Mains" dataKey="mains" stroke="hsl(var(--chart-1))" fill="hsl(var(--chart-1))" fillOpacity={0.25} />
-            <Radar name="JEE Advanced" dataKey="advanced" stroke="hsl(var(--chart-4))" fill="hsl(var(--chart-4))" fillOpacity={0.25} />
-            <Legend />
-            <Tooltip />
-          </RadarChart>
+            <Legend wrapperStyle={{ fontSize: 11 }} />
+            <Line type="monotone" dataKey="Physics" stroke="#3b82f6" strokeWidth={2.5} dot={{ r: 3 }} />
+            <Line type="monotone" dataKey="Chemistry" stroke="#22c55e" strokeWidth={2.5} dot={{ r: 3 }} />
+            <Line type="monotone" dataKey="Maths" stroke="#f59e0b" strokeWidth={2.5} dot={{ r: 3 }} />
+          </LineChart>
         </ResponsiveContainer>
       </div>
 
-      <SubjectWeightageChart data={subjectWeightageAdvanced} title="Topic-wise Weightage — JEE Advanced 2024" />
-
+      {/* All years cutoff table */}
       <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>JEE Advanced 2024 — Qualifying Cutoffs</h3>
+        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>All Years — Qualifying Cutoffs Summary</h3>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm" data-testid="table-advanced-cutoffs">
+          <table className="w-full text-sm" data-testid="table-all-adv-cutoffs">
             <thead>
               <tr className="border-b border-border">
-                <th className="text-left py-3 px-4 font-semibold text-muted-foreground">Category</th>
-                <th className="text-center py-3 px-4 font-semibold text-muted-foreground">Minimum Marks</th>
-                <th className="text-center py-3 px-4 font-semibold text-muted-foreground">% of Total</th>
-                <th className="text-left py-3 px-4 font-semibold text-muted-foreground">Total (P1+P2)</th>
+                <th className="text-left py-2 px-3 font-semibold text-muted-foreground">Year</th>
+                <th className="text-center py-2 px-3 font-semibold text-muted-foreground">Total</th>
+                <th className="text-center py-2 px-3 font-semibold text-muted-foreground">Gen</th>
+                <th className="text-center py-2 px-3 font-semibold text-muted-foreground">Gen %</th>
+                <th className="text-center py-2 px-3 font-semibold text-muted-foreground">OBC</th>
+                <th className="text-center py-2 px-3 font-semibold text-muted-foreground">SC/ST</th>
+                <th className="text-left py-2 px-3 font-semibold text-muted-foreground">IIT</th>
               </tr>
             </thead>
             <tbody>
-              {advancedCutoffs2024.map((c, i) => (
-                <tr key={i} className="border-b border-border hover:bg-muted/50 transition-colors">
-                  <td className="py-3 px-4 font-medium">{c.category}</td>
-                  <td className="py-3 px-4 text-center font-bold text-primary">{c.minMarks}</td>
-                  <td className="py-3 px-4 text-center text-muted-foreground">{c.minPercent}%</td>
-                  <td className="py-3 px-4 text-muted-foreground text-xs">{c.totalPapers}</td>
-                </tr>
-              ))}
+              {[...advancedCutoffs].reverse().map((c) => {
+                const adv = advancedYearlyStats.find(a => a.year === c.year);
+                return (
+                  <tr key={c.year} className={`border-b border-border hover:bg-muted/50 transition-colors ${selectedYear === c.year ? "bg-purple-50 dark:bg-purple-950/20" : ""}`}>
+                    <td className="py-2 px-3 font-bold text-primary">{c.year}</td>
+                    <td className="py-2 px-3 text-center text-muted-foreground">{c.totalMarks}</td>
+                    <td className="py-2 px-3 text-center font-bold text-purple-600 dark:text-purple-400">{c.genAggregate}</td>
+                    <td className="py-2 px-3 text-center text-muted-foreground">{c.genPct}%</td>
+                    <td className="py-2 px-3 text-center">{c.obc}</td>
+                    <td className="py-2 px-3 text-center">{c.sc}</td>
+                    <td className="py-2 px-3 text-xs text-muted-foreground">{adv?.conductedBy}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
-        </div>
-        <div className="mt-4 p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-lg flex gap-2">
-          <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-          <p className="text-xs text-amber-700 dark:text-amber-300">
-            Subject-wise cutoff: Minimum marks in each subject individually are also required. For General — minimum 40 marks in each of P, C, M across both papers combined.
-          </p>
-        </div>
-      </div>
-
-      <div>
-        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Subject-wise Preparation Tips for JEE Advanced</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {advancedTips.map((t) => (
-            <div key={t.subject} className={`bg-card border rounded-xl p-5 shadow-sm border-${t.color}-200 dark:border-${t.color}-800`} data-testid={`tip-${t.subject.toLowerCase()}`}>
-              <div className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold mb-3 ${
-                t.color === "blue" ? "bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300" :
-                t.color === "green" ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300" :
-                "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300"
-              }`}>{t.subject}</div>
-              <p className="text-sm text-muted-foreground leading-relaxed">{t.tip}</p>
-            </div>
-          ))}
         </div>
       </div>
     </div>

@@ -1,25 +1,20 @@
-import { FileText, Zap, Clock, Calculator, BookOpen, BarChart2 } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Legend } from "recharts";
-import SubjectWeightageChart from "@/components/SubjectWeightageChart";
+import { useState } from "react";
+import { FileText, Clock, Calculator, BookOpen } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, LineChart, Line, Legend } from "recharts";
 import StatCard from "@/components/StatCard";
-import { subjectWeightageMain, questionTypeDistributionMain, mainsCutoffs2024, shiftDifficulty2024, class11vs12weightage } from "@/data/jeeData";
+import { mainsCutoffs, mainsTopicWeightage, mainsYearlyStats, difficultyByYear, marksVsPercentile } from "@/data/jeeData";
 
-const shiftRadarData = shiftDifficulty2024.map(s => ({
-  shift: s.shift.replace("Session ", "S").replace(" - ", " "),
-  Physics: s.physics,
-  Chemistry: s.chemistry,
-  Maths: s.maths,
-}));
+const YEARS = [2019, 2020, 2021, 2022, 2023, 2024];
+const SUBJECTS = ["Physics", "Chemistry", "Mathematics"] as const;
+const SUBJECT_COLORS = { Physics: "#3b82f6", Chemistry: "#22c55e", Mathematics: "#f59e0b" };
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-card border border-border rounded-lg shadow-lg p-3">
-        <p className="font-semibold text-sm text-foreground">{label}</p>
+      <div className="bg-card border border-border rounded-lg shadow-lg p-3 text-xs">
+        <p className="font-semibold text-foreground mb-1">{label}</p>
         {payload.map((p: any) => (
-          <p key={p.name} style={{ color: p.color }} className="text-sm">
-            {p.name}: {p.value}%
-          </p>
+          <p key={p.name} style={{ color: p.color ?? "inherit" }}>{p.name}: {p.value}{typeof p.value === "number" && p.value <= 100 && p.name?.includes("%ile") ? " %ile" : ""}</p>
         ))}
       </div>
     );
@@ -27,14 +22,39 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   return null;
 };
 
-const difficultyLabel = (score: number) => {
-  if (score >= 70) return { label: "Hard", color: "text-red-600 dark:text-red-400" };
-  if (score >= 60) return { label: "Moderate-Hard", color: "text-amber-600 dark:text-amber-400" };
-  if (score >= 50) return { label: "Moderate", color: "text-amber-500 dark:text-amber-300" };
-  return { label: "Easy", color: "text-emerald-600 dark:text-emerald-400" };
-};
-
 export default function MainsAnalysis() {
+  const [selectedYear, setSelectedYear] = useState(2024);
+  const [selectedSubject, setSelectedSubject] = useState<typeof SUBJECTS[number]>("Physics");
+
+  const yearStat = mainsYearlyStats.find(s => s.year === selectedYear)!;
+  const cutoffRow = mainsCutoffs.find(c => c.year === selectedYear);
+  const topicData = mainsTopicWeightage[selectedSubject]?.[selectedYear] ?? [];
+  const percentileData = marksVsPercentile[selectedYear] ?? [];
+
+  const cutoffTrend = mainsCutoffs.map(c => ({
+    year: String(c.year),
+    General: c.general.toFixed(2),
+    "OBC-NCL": c.obcNcl?.toFixed(2) ?? null,
+    SC: c.sc.toFixed(2),
+    ST: c.st.toFixed(2),
+  }));
+
+  const difficultyTrendForYear = difficultyByYear.map(d => ({
+    year: String(d.year),
+    Physics: d.mainsPhysics,
+    Chemistry: d.mainsChemistry,
+    Maths: d.mainsMaths,
+  }));
+
+  const patternNote: Record<number, string> = {
+    2019: "Changed to CBT. 75 Qs, 300 marks. Percentile normalization introduced.",
+    2020: "COVID year. Only 2 shifts in Sept. Paper was relatively easier.",
+    2021: "4 sessions. Numerical section — attempt any 5 out of 10.",
+    2022: "2 sessions. Paper 2 restructured for B.Planning.",
+    2023: "Questions reverted to 90 total. Numerical section fully compulsory.",
+    2024: "Record 13.8L registrations. Maths was toughest across both sessions.",
+  };
+
   return (
     <div className="space-y-8">
       <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-2xl p-6 text-white">
@@ -43,168 +63,198 @@ export default function MainsAnalysis() {
             <FileText className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold" style={{ fontFamily: "Space Grotesk, sans-serif" }}>JEE Mains 2024</h1>
-            <p className="text-blue-200 text-sm">Detailed Paper Analysis</p>
+            <h1 className="text-2xl font-bold" style={{ fontFamily: "Space Grotesk, sans-serif" }}>JEE Mains Analysis</h1>
+            <p className="text-blue-200 text-sm">2019–2024 — Year-by-Year Breakdown</p>
           </div>
         </div>
         <p className="text-blue-100 text-sm mt-3 max-w-2xl">
-          JEE Mains 2024 was conducted in two sessions (January and April) across multiple shifts.
-          Total of 300 marks — 90 questions split equally across Physics, Chemistry, and Mathematics.
+          Comprehensive subject-wise weightage, cutoffs, percentile mapping, and difficulty analysis across all JEE Mains sessions.
+          Select a year below to view year-specific data.
         </p>
       </div>
 
+      {/* Year Selector */}
+      <div className="flex flex-wrap gap-2">
+        {YEARS.map(y => (
+          <button
+            key={y}
+            onClick={() => setSelectedYear(y)}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all border ${
+              selectedYear === y
+                ? "bg-primary text-primary-foreground border-primary shadow-md"
+                : "bg-card text-muted-foreground border-border hover:bg-muted hover:text-foreground"
+            }`}
+            data-testid={`btn-year-${y}`}
+          >
+            {y}
+          </button>
+        ))}
+      </div>
+
+      {/* Pattern note */}
+      {patternNote[selectedYear] && (
+        <div className="p-3 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-lg text-sm text-blue-700 dark:text-blue-300">
+          <strong>{selectedYear}:</strong> {patternNote[selectedYear]}
+        </div>
+      )}
+
+      {/* Year stats cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard label="Total Marks" value="300" subtext="Equal across 3 subjects" icon={<Calculator className="w-4 h-4" />} color="blue" />
-        <StatCard label="Questions" value="90" subtext="30 per subject" icon={<FileText className="w-4 h-4" />} color="purple" />
-        <StatCard label="Duration" value="3 Hours" subtext="180 minutes" icon={<Clock className="w-4 h-4" />} color="green" />
-        <StatCard label="Sessions" value="2" subtext="Jan + Apr 2024" icon={<BookOpen className="w-4 h-4" />} color="amber" />
+        <StatCard label="Registered" value={yearStat ? ((yearStat.registered / 100000).toFixed(2) + "L") : "—"} icon={<Calculator className="w-4 h-4" />} color="blue" />
+        <StatCard label="Appeared" value={yearStat ? ((yearStat.appeared / 100000).toFixed(2) + "L") : "—"} icon={<FileText className="w-4 h-4" />} color="purple" />
+        <StatCard label="Sessions" value={yearStat?.sessions ?? "—"} subtext="Attempts" icon={<Clock className="w-4 h-4" />} color="green" />
+        <StatCard label="Max Marks" value={yearStat?.maxMarks ?? "—"} subtext={yearStat?.mode} icon={<BookOpen className="w-4 h-4" />} color="amber" />
       </div>
 
-      <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <h3 className="text-base font-semibold text-foreground mb-1" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Exam Pattern — JEE Mains 2024</h3>
-        <p className="text-sm text-muted-foreground mb-4">Each subject has 20 MCQs (4 marks each, -1 for wrong) + 10 Numerical Value Type (4 marks, no negative)</p>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm" data-testid="table-exam-pattern">
-            <thead>
-              <tr className="border-b border-border">
-                <th className="text-left py-3 px-4 font-semibold text-muted-foreground">Section</th>
-                <th className="text-center py-3 px-4 font-semibold text-muted-foreground">Questions</th>
-                <th className="text-center py-3 px-4 font-semibold text-muted-foreground">Attempt</th>
-                <th className="text-center py-3 px-4 font-semibold text-muted-foreground">+ve Marks</th>
-                <th className="text-center py-3 px-4 font-semibold text-muted-foreground">-ve Marks</th>
-                <th className="text-center py-3 px-4 font-semibold text-muted-foreground">Max Marks</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="border-b border-border hover:bg-muted/50 transition-colors">
-                <td className="py-3 px-4 font-medium">MCQ (Single Correct)</td>
-                <td className="py-3 px-4 text-center">20</td>
-                <td className="py-3 px-4 text-center">All 20</td>
-                <td className="py-3 px-4 text-center text-emerald-600 dark:text-emerald-400 font-medium">+4</td>
-                <td className="py-3 px-4 text-center text-red-600 dark:text-red-400 font-medium">-1</td>
-                <td className="py-3 px-4 text-center font-bold">80</td>
-              </tr>
-              <tr className="border-b border-border hover:bg-muted/50 transition-colors">
-                <td className="py-3 px-4 font-medium">Numerical Value Type</td>
-                <td className="py-3 px-4 text-center">10</td>
-                <td className="py-3 px-4 text-center">Any 5</td>
-                <td className="py-3 px-4 text-center text-emerald-600 dark:text-emerald-400 font-medium">+4</td>
-                <td className="py-3 px-4 text-center text-muted-foreground">0</td>
-                <td className="py-3 px-4 text-center font-bold">20</td>
-              </tr>
-              <tr className="bg-muted/30">
-                <td className="py-3 px-4 font-bold" colSpan={1}>Per Subject Total</td>
-                <td className="py-3 px-4 text-center font-bold" colSpan={1}>30</td>
-                <td className="py-3 px-4 text-center text-muted-foreground">—</td>
-                <td className="py-3 px-4 text-center text-muted-foreground">—</td>
-                <td className="py-3 px-4 text-center text-muted-foreground">—</td>
-                <td className="py-3 px-4 text-center font-bold text-primary">100</td>
-              </tr>
-            </tbody>
-          </table>
+      {/* Cutoff for selected year */}
+      {cutoffRow && (
+        <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
+          <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+            {selectedYear} — Category-wise Cutoffs (Percentile for Advanced Qualification)
+          </h3>
+          <div className="space-y-3">
+            {[
+              { label: "General", value: cutoffRow.general },
+              { label: "EWS", value: cutoffRow.ews },
+              { label: "OBC-NCL", value: cutoffRow.obcNcl },
+              { label: "SC", value: cutoffRow.sc },
+              { label: "ST", value: cutoffRow.st },
+              { label: "PwD", value: cutoffRow.pwd },
+            ].map(c => c.value !== null && (
+              <div key={c.label} className="flex items-center gap-4">
+                <div className="w-20 text-sm font-medium text-foreground shrink-0">{c.label}</div>
+                <div className="flex-1">
+                  <div className="h-7 bg-muted rounded-lg overflow-hidden">
+                    <div
+                      className="h-full rounded-lg flex items-center justify-end pr-3 bg-gradient-to-r from-blue-500 to-blue-600"
+                      style={{ width: `${Math.max((c.value! / 100) * 100, 2)}%` }}
+                    >
+                      <span className="text-white text-xs font-bold">{c.value!.toFixed(2)}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground mt-3">Source: NTA official JEE Mains result notification</p>
         </div>
-      </div>
+      )}
 
-      <SubjectWeightageChart data={subjectWeightageMain} title="Topic-wise Weightage Analysis — JEE Mains 2024" />
-
+      {/* Subject topic weightage */}
       <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <div className="flex items-center gap-2 mb-5">
-          <BarChart2 className="w-5 h-5 text-primary" />
-          <h3 className="text-base font-semibold text-foreground" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Difficulty Analysis Across Shifts</h3>
+        <div className="flex flex-wrap items-center gap-3 mb-5">
+          <h3 className="text-base font-semibold text-foreground" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+            {selectedYear} — Topic Weightage (No. of Questions)
+          </h3>
+          <div className="flex gap-2 ml-auto">
+            {SUBJECTS.map(s => (
+              <button
+                key={s}
+                onClick={() => setSelectedSubject(s)}
+                className={`px-3 py-1 rounded-md text-xs font-semibold transition-all border ${
+                  selectedSubject === s
+                    ? "text-white border-transparent shadow"
+                    : "bg-card text-muted-foreground border-border hover:bg-muted"
+                }`}
+                style={selectedSubject === s ? { backgroundColor: SUBJECT_COLORS[s], borderColor: SUBJECT_COLORS[s] } : {}}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm" data-testid="table-shift-difficulty">
-            <thead>
-              <tr className="border-b border-border">
-                <th className="text-left py-3 px-4 font-semibold text-muted-foreground">Shift</th>
-                <th className="text-center py-3 px-4 font-semibold text-muted-foreground">Physics</th>
-                <th className="text-center py-3 px-4 font-semibold text-muted-foreground">Chemistry</th>
-                <th className="text-center py-3 px-4 font-semibold text-muted-foreground">Maths</th>
-                <th className="text-center py-3 px-4 font-semibold text-muted-foreground">Overall</th>
-              </tr>
-            </thead>
-            <tbody>
-              {shiftDifficulty2024.map((s, i) => {
-                const phy = difficultyLabel(s.physics);
-                const che = difficultyLabel(s.chemistry);
-                const mat = difficultyLabel(s.maths);
-                return (
-                  <tr key={i} className="border-b border-border hover:bg-muted/50 transition-colors">
-                    <td className="py-3 px-4 font-medium text-xs md:text-sm">{s.shift}</td>
-                    <td className={`py-3 px-4 text-center text-xs font-semibold ${phy.color}`}>{phy.label}</td>
-                    <td className={`py-3 px-4 text-center text-xs font-semibold ${che.color}`}>{che.label}</td>
-                    <td className={`py-3 px-4 text-center text-xs font-semibold ${mat.color}`}>{mat.label}</td>
-                    <td className="py-3 px-4 text-center text-xs font-bold text-foreground">{s.overall}</td>
-                  </tr>
+        {topicData.length > 0 ? (
+          <ResponsiveContainer width="100%" height={topicData.length * 38 + 30}>
+            <BarChart data={topicData} layout="vertical" margin={{ top: 0, right: 40, left: 10, bottom: 0 }}>
+              <XAxis type="number" domain={[0, 8]} tick={{ fontSize: 11 }} />
+              <YAxis type="category" dataKey="topic" tick={{ fontSize: 11 }} width={180} />
+              <Tooltip content={({ active, payload, label }) => {
+                if (active && payload?.length) return (
+                  <div className="bg-card border border-border rounded-lg shadow-lg p-2 text-xs">
+                    <p className="font-semibold">{label}</p>
+                    <p style={{ color: SUBJECT_COLORS[selectedSubject] }}>{payload[0].value} questions</p>
+                  </div>
                 );
-              })}
-            </tbody>
-          </table>
-        </div>
+                return null;
+              }} />
+              <Bar dataKey="count" name="Questions" fill={SUBJECT_COLORS[selectedSubject]} radius={[0, 4, 4, 0]} label={{ position: "right", fontSize: 11 }} />
+            </BarChart>
+          </ResponsiveContainer>
+        ) : (
+          <p className="text-sm text-muted-foreground">Topic weightage data not available for {selectedYear}.</p>
+        )}
       </div>
 
+      {/* Marks vs Percentile */}
       <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <div className="flex items-center gap-2 mb-5">
-          <BarChart2 className="w-5 h-5 text-amber-500" />
-          <h3 className="text-base font-semibold text-foreground" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Class 11 vs Class 12 Weightage</h3>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {class11vs12weightage.map((item) => (
-            <div key={item.exam} className="space-y-3">
-              <p className="font-semibold text-sm text-foreground">{item.exam}</p>
-              <div className="space-y-2">
-                <div>
-                  <div className="flex justify-between text-xs text-muted-foreground mb-1">
-                    <span>Class XI</span>
-                    <span>{item.class11}%</span>
-                  </div>
-                  <div className="h-3 bg-muted rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-blue-500 rounded-full"
-                      style={{ width: `${item.class11}%` }}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between text-xs text-muted-foreground mb-1">
-                    <span>Class XII</span>
-                    <span>{item.class12}%</span>
-                  </div>
-                  <div className="h-3 bg-muted rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-purple-500 rounded-full"
-                      style={{ width: `${item.class12}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">Class XII topics slightly dominate — focus on NCERT Class 12 thoroughly.</p>
+        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+          {selectedYear} — Marks vs Percentile Mapping
+        </h3>
+        {percentileData.length > 0 ? (
+          <>
+            <ResponsiveContainer width="100%" height={220}>
+              <LineChart data={percentileData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="marks" tick={{ fontSize: 11 }} label={{ value: "Marks", position: "insideBottom", offset: -2, fontSize: 11 }} />
+                <YAxis domain={[70, 100]} tick={{ fontSize: 10 }} tickFormatter={(v) => `${v}%ile`} />
+                <Tooltip content={({ active, payload, label }) => {
+                  if (active && payload?.length) return (
+                    <div className="bg-card border border-border rounded-lg shadow-lg p-3 text-xs">
+                      <p className="font-semibold">{label} marks</p>
+                      <p className="text-primary">{payload[0].value} percentile</p>
+                    </div>
+                  );
+                  return null;
+                }} />
+                <Line type="monotone" dataKey="percentile" stroke="hsl(var(--chart-1))" strokeWidth={2.5} dot={{ r: 3 }} name="Percentile" />
+              </LineChart>
+            </ResponsiveContainer>
+            <div className="mt-4 overflow-x-auto">
+              <table className="text-xs w-full">
+                <thead><tr className="border-b border-border">{percentileData.map(p => <th key={p.marks} className="py-2 px-2 text-center text-muted-foreground font-medium">{p.marks}</th>)}</tr></thead>
+                <tbody><tr>{percentileData.map(p => <td key={p.marks} className="py-2 px-2 text-center font-semibold text-primary">{p.percentile}</td>)}</tr></tbody>
+              </table>
+              <p className="text-xs text-muted-foreground mt-1 text-center">Marks → Percentile</p>
             </div>
-          ))}
-        </div>
+          </>
+        ) : <p className="text-sm text-muted-foreground">Data not available for this year.</p>}
       </div>
 
+      {/* Cutoff trend 2019–2024 */}
       <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>JEE Mains 2024 — Category-wise Cutoffs</h3>
-        <div className="space-y-3">
-          {mainsCutoffs2024.map((c) => (
-            <div key={c.category} className="flex items-center gap-4" data-testid={`cutoff-mains-${c.category.toLowerCase()}`}>
-              <div className="w-24 shrink-0 text-sm font-medium text-foreground">{c.category}</div>
-              <div className="flex-1">
-                <div className="h-8 bg-muted rounded-lg overflow-hidden relative">
-                  <div
-                    className="h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg transition-all duration-500 flex items-center justify-end pr-3"
-                    style={{ width: `${(c.cutoff / 100) * 100}%` }}
-                  >
-                    <span className="text-white text-xs font-bold">{c.cutoff.toFixed(2)}</span>
-                  </div>
-                </div>
-              </div>
-              <div className="w-20 text-right text-xs text-muted-foreground shrink-0">Rank: {c.rank.toLocaleString()}</div>
-            </div>
-          ))}
-        </div>
-        <p className="text-xs text-muted-foreground mt-4">Percentile scores for JEE Advanced qualification (Session 2 final cutoff)</p>
+        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Cutoff Percentile Trend — All Categories (2019–2024)</h3>
+        <ResponsiveContainer width="100%" height={240}>
+          <LineChart data={cutoffTrend} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+            <XAxis dataKey="year" tick={{ fontSize: 11 }} />
+            <YAxis tick={{ fontSize: 10 }} />
+            <Tooltip content={<CustomTooltip />} />
+            <Legend wrapperStyle={{ fontSize: 11 }} />
+            <Line type="monotone" dataKey="General" stroke="hsl(var(--chart-1))" strokeWidth={2} dot={{ r: 3 }} />
+            <Line type="monotone" dataKey="OBC-NCL" stroke="hsl(var(--chart-2))" strokeWidth={2} dot={{ r: 3 }} />
+            <Line type="monotone" dataKey="SC" stroke="hsl(var(--chart-4))" strokeWidth={2} dot={{ r: 3 }} />
+            <Line type="monotone" dataKey="ST" stroke="hsl(var(--chart-5))" strokeWidth={2} dot={{ r: 3 }} />
+          </LineChart>
+        </ResponsiveContainer>
+        <p className="text-xs text-muted-foreground mt-2">Percentile required to qualify for JEE Advanced. NTA official data. EWS category introduced from 2020.</p>
+      </div>
+
+      {/* Difficulty trend Mains */}
+      <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
+        <h3 className="text-base font-semibold text-foreground mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>Difficulty Score Trend — JEE Mains (2015–2024)</h3>
+        <p className="text-xs text-muted-foreground mb-3">Higher = harder. Scores based on student surveys by major coaching institutes.</p>
+        <ResponsiveContainer width="100%" height={230}>
+          <LineChart data={difficultyTrendForYear} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+            <XAxis dataKey="year" tick={{ fontSize: 11 }} />
+            <YAxis domain={[40, 80]} tick={{ fontSize: 10 }} tickFormatter={(v) => `${v}%`} />
+            <Tooltip content={<CustomTooltip />} />
+            <Legend wrapperStyle={{ fontSize: 11 }} />
+            <Line type="monotone" dataKey="Physics" stroke="#3b82f6" strokeWidth={2.5} dot={{ r: 4, fill: selectedYear === undefined ? "#3b82f6" : undefined }} />
+            <Line type="monotone" dataKey="Chemistry" stroke="#22c55e" strokeWidth={2.5} />
+            <Line type="monotone" dataKey="Maths" stroke="#f59e0b" strokeWidth={2.5} />
+          </LineChart>
+        </ResponsiveContainer>
       </div>
     </div>
   );
