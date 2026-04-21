@@ -126,12 +126,13 @@ export default function MainsAnalysis() {
                 <div className="flex-1">
                   <div className="h-7 bg-muted rounded-lg overflow-hidden">
                     <div
-                      className="h-full rounded-lg flex items-center justify-end pr-3 bg-gradient-to-r from-blue-500 to-blue-600"
-                      style={{ width: `${Math.max((c.value! / 100) * 100, 2)}%` }}
-                    >
-                      <span className="text-white text-xs font-bold">{c.value!.toFixed(2)}</span>
-                    </div>
+                      className="h-full rounded-lg bg-gradient-to-r from-blue-500 to-blue-600"
+                      style={{ width: `${Math.max((c.value! / 100) * 100, 1)}%` }}
+                    />
                   </div>
+                </div>
+                <div className="w-24 text-right text-sm font-bold text-foreground shrink-0">
+                  {c.value! < 1 ? c.value!.toFixed(4) : c.value!.toFixed(2)} %ile
                 </div>
               </div>
             ))}
