@@ -21,7 +21,7 @@ export const mainsYearlyStats = [
 export const mainsCutoffs = [
   {
     year: 2019,
-    general: 89.7548849, ews: null, obcNcl: 74.3166557, sc: 54.0128155, st: 44.3345172, pwd: 0.1137173,
+    general: 89.7548849, ews: 78.2174869, obcNcl: 74.3166557, sc: 54.0128155, st: 44.3345172, pwd: 0.1137173,
   },
   {
     year: 2020,
@@ -29,7 +29,7 @@ export const mainsCutoffs = [
   },
   {
     year: 2021,
-    general: 87.8992241, ews: 66.2214845, obcNcl: 68.0234447, sc: 46.8825338, st: 34.6728999, pwd: 0.0013142,
+    general: 87.8992241, ews: 66.2214845, obcNcl: 68.0234447, sc: 46.8825338, st: 34.6728999, pwd: 0.0031029,
   },
   {
     year: 2022,
@@ -37,11 +37,11 @@ export const mainsCutoffs = [
   },
   {
     year: 2023,
-    general: 90.7070440, ews: 75.4671428, obcNcl: 73.6114227, sc: 51.9776027, st: 37.2348772, pwd: 0.0031029,
+    general: 90.7788642, ews: 75.6229025, obcNcl: 73.6114227, sc: 51.9776027, st: 37.2348772, pwd: 0.0013527,
   },
   {
     year: 2024,
-    general: 90.7788642, ews: 75.6229025, obcNcl: 73.6114227, sc: 51.9776027, st: 37.2348772, pwd: 0.0031029,
+    general: 93.2362181, ews: 75.6229025, obcNcl: 73.6114227, sc: 52.3533681, st: 37.2348772, pwd: 0.0013527,
   },
 ];
 
